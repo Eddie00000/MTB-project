@@ -33,6 +33,7 @@ const unsigned long TIMEOUT_PC_MS = 120000;    // silence maximal toléré en RU
 // ---------------------------------------------------------------
 // PWM (Timer1, mode 14 : Fast PWM, ICR1 = valeur maximale du compteur) PARTIE AIDER PAR IA 
 // ---------------------------------------------------------------
+
 // Fréquences disponibles (numéro 1 à 8). Toutes sont exactes : 16 000 000 / f est un nombre entier.
 const uint8_t  NB_FREQUENCES = 8;
 const uint32_t FREQUENCES_HZ[NB_FREQUENCES] = {1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000};
@@ -171,15 +172,24 @@ float litVolts(uint8_t pin) {
   for (uint8_t i = 0; i < 8; i++){
     somme += analogRead(pin);            // equivalent de : somme = somme + analogRead(pin);
   }
-  return (somme / 8.0f) * ADC_VREF / 1023.0f;
+  return (somme / 8.0f) * ADC_VREF / 1024.0f;
+}
+
+float litTempC(uint8_t pin){
+  analogRead(pin);
+  uint16_t somme = 0;
+  for (uint8_t i = 0; i < 8; i++){
+    somme += analogRead(pin);
+  }
+  return (((somme / 8.0f*(VOLTS_PAR_PAS))/GAIN_AMPLI) / VOLTS_PAR_DEGRE);   // en °C
 }
 
 // Une ligne de mesures, utilisée par un script Python
 void afficheMesures() {
   float courant = litVolts(PIN_I_MEAS)    / (I_AMP_GAIN * SHUNT_OHM);        // en A
-  float vbus    = litVolts(PIN_VBUS_MEAS) * VBUS_DIV;                         // en V
-  float vdrv    = litVolts(PIN_VDRV_MEAS) * VDRV_DIV;                         // en V
-  float temp    = litVolts(PIN_TEMP_MEAS) / TEMP_GAIN / TEMP_V_PER_C;         // en °C
+  float vbus    = litVolts(PIN_VBUS_MEAS) * VBUS_DIV;                        // en V
+  float vdrv    = litVolts(PIN_VDRV_MEAS) * VDRV_DIV;                        // en V
+  float temp    = litTempC(PIN_TEMP_MEAS);                                   // en °C
 
   Serial.print(F("M,"));
   Serial.print(millis());  Serial.print(',');
@@ -196,7 +206,7 @@ void afficheMesuresLisibles() {
   float courant = litVolts(PIN_I_MEAS)    / (I_AMP_GAIN * SHUNT_OHM);   // en A
   float vbus    = litVolts(PIN_VBUS_MEAS) * VBUS_DIV;                    // en V
   float vdrv    = litVolts(PIN_VDRV_MEAS) * VDRV_DIV;                    // en V
-  float temp    = litVolts(PIN_TEMP_MEAS) / TEMP_GAIN / TEMP_V_PER_C;    // en degres C
+  float temp    = litTempC(PIN_TEMP_MEAS) / TEMP_GAIN / TEMP_V_PER_C;    // en degres C
 
   Serial.print(F("MESURES : "));
   Serial.print(F("I="));      Serial.print(courant, 3); Serial.print(F(" A | "));

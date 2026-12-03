@@ -31,6 +31,9 @@ constexpr float VBUS_DIV       = (47.0f + 8.2f) / 8.2f;
 constexpr float VDRV_DIV       = (15.0f + 10.0f) / 10.0f;
 constexpr float TEMP_GAIN      = 4.0f;                 // 1 + 30 k / 10 k
 constexpr float TEMP_V_PER_C   = 0.010f;               // A CONFIRMER selon le capteur de J11
+constexpr float VOLTS_PAR_DEGRE = 0.010f;              // LM35 : 10 mV par degré
+constexpr float VOLTS_PAR_PAS = 5.0f / 1024.0f;        // Référence de 5 V, ADC 10 bits
+constexpr float GAIN_AMPLI = 1.0f + 30.0f / 10.0f;     // 1 + R3/R4 = 4
 
 // ---------------------------------------------------------------
 // Divers
